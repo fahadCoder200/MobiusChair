@@ -4,6 +4,7 @@ target/
 build/
 project/target/
 project/project/
+**/metals.sbt
 
 # Generated hardware description outputs
 *.fir

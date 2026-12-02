@@ -1,0 +1,3 @@
+This is the first performance core that I am building based on Intel's Golden Cove Architecture
+
+For Now the code is divided into two sections, one backend and one frontend. The goal is to make a 2-way(2 instructions can be executed in the same clock cycle) superscalar in-order core

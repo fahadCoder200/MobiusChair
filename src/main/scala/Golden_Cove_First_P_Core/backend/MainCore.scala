@@ -26,16 +26,28 @@ class CoreTop extends Module {
 
   val alu = Module(new Alu())
 
-  // Getting codes to get the exact registers
+
+  val pc = Module(new PC())
+
+  // Give ALU the current PC value
+  alu.io.pc_current := pc.io.output_value_pc
+
+  // Also pass the instruction
+  alu.io.raw_instruction_bits := io.instruction
+
+  // Getting addresses to get the exact registers
   val rd     = io.instruction(11, 7)
   val rs1    = io.instruction(19, 15)
 
-  // --- 2. ROUTE TO REGFILE READ PORTS ---
+  // ROUTE TO REGFILE READ PORT
   regFile.io.rs1_addr := rs1
+    
   regFile.io.rd_addr  := rd
 
-  // --- 3. GENERATE CONTROL SIGNALS FOR ALU ---
+  // GENERATE CONTROL SIGNALS FOR ALU
   val decoder = Module(new Decoder())
+
+  decoder.io.instructionToDecode := io.instruction
 
   // Checking if the instruction for the immediate
   when(decoder.io.useImm === false.B){
@@ -50,7 +62,11 @@ class CoreTop extends Module {
     alu.io.in_b := io.instruction(31, 20)
   }
 
-  decoder.io.instructionDecoder := io.instruction
+  when(alu.io.write_pc_address =/= 0.U(32.W)){
+    regFile.io.rd_data := alu.io.result
+
+    pc.io.input_address := alu.io.write_pc_address
+  }
 
   alu.io.in_a := regFile.io.rs1_data // Wire RegFile output directly to ALU input
   alu.io.ctrl := decoder.io.outputForCore           // Drive control wire bundle into ALU

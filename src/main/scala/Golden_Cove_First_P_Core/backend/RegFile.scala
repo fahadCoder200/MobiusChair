@@ -5,6 +5,7 @@ class RegisterFile extends Module {
   val io = IO(new Bundle {
     val rs1_addr = Input(UInt(5.W))   // 5 bits for 32 registers (x0-x31)
     val rs2_addr = Input(UInt(5.W))   
+    
     val rd_addr  = Input(UInt(5.W))   // address of register to write to
     val rd_data  = Input(UInt(32.W))  // data to write to the register
     val write_en = Input(Bool())      // write flag
